@@ -1,0 +1,29 @@
+---
+import PageHeading from '../../components/PageHeading.astro';
+import Base from '../../layouts/Base.astro';
+import { getTags } from '../../lib/content';
+import { SITE } from '../../lib/site';
+
+const tags = (await getTags()).sort((a, b) => a.name.localeCompare(b.name));
+---
+
+<Base title="Tags" feed={{ title: `Tags on ${SITE.title}`, href: '/tags/index.xml' }}>
+  <PageHeading title="tags" feed="/tags/index.xml" />
+  <ul class="links">
+    {tags.map(({ name, slug, posts }) => <li><a href={`/tags/${slug}/`}><b>{name}</b></a> {posts.length}</li>)}
+  </ul>
+</Base>
+
+<style>
+  ul {
+    font-size: var(--font-l);
+  }
+
+  li {
+    color: var(--text-muted);
+  }
+
+  a {
+    color: var(--text);
+  }
+</style>

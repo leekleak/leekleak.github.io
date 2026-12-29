@@ -1,0 +1,72 @@
+---
+import { Image } from 'astro:assets';
+import { isoDate, postUrl, type Post } from '../lib/content';
+
+interface Props {
+  post: Post;
+  eager?: boolean;
+}
+const { post, eager = false } = Astro.props;
+const { title, summary, date, cover } = post.data;
+---
+
+<article>
+  <Image
+    src={cover.image}
+    alt=""
+    layout="none"
+    width={Math.min(860, cover.image.width)}
+    widths={[430, 860, 1290]}
+    sizes="(max-width: 744px) 100vw, 428px"
+    loading={eager ? 'eager' : 'lazy'}
+  />
+  <h3><a href={postUrl(post)}>{title}</a></h3>
+  <p>{summary}</p>
+  <time datetime={isoDate(date)}>{isoDate(date)}</time>
+</article>
+
+<style>
+  article {
+    position: relative;
+    color: var(--text-muted);
+    font-size: var(--font-s);
+    line-height: 1.4;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 503 / 238;
+    object-fit: cover;
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  h3 {
+    margin: var(--space-xs) 0 var(--space-2xs);
+    color: var(--text);
+    font-size: var(--font-l);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  /* Makes the whole card clickable. */
+  a::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+
+  article:hover a {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+
+  p {
+    margin: 0;
+  }
+</style>

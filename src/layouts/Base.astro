@@ -1,0 +1,104 @@
+---
+import '@fontsource-variable/inter/wght.css';
+import '@fontsource-variable/inter/wght-italic.css';
+import '../styles/global.css';
+import { NAV, SITE, SOCIALS } from '../lib/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+  /** Section or tag feed to advertise next to the site-wide one. */
+  feed?: { title: string; href: string };
+  header?: boolean;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = SITE.description,
+  image = '/apple-touch-icon.png',
+  type = 'website',
+  feed,
+  header = true,
+  noindex = false,
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const fullTitle = title ? `${title} | ${SITE.title}` : SITE.title;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.title} href="/index.xml" />
+    {feed && <link rel="alternate" type="application/rss+xml" title={feed.title} href={feed.href} />}
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={SITE.title} />
+    <meta property="og:title" content={title ?? SITE.title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta name="twitter:card" content={type === 'article' ? 'summary_large_image' : 'summary'} />
+  </head>
+  <body>
+    {header && (
+      <header class="site-header container">
+        <a class="brand" href="/">tintotint</a>
+        <nav aria-label="Main">
+          <ul class="links">
+            {NAV.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}
+          </ul>
+        </nav>
+      </header>
+    )}
+    <main class:list={{ container: header }}>
+      <slot />
+    </main>
+    <footer class="site-footer container">
+      <ul class="links">
+        {SOCIALS.map(({ label, href }) => (
+          <li><a href={href} rel={href.startsWith('http') ? 'me' : undefined}>{label}</a></li>
+        ))}
+      </ul>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-m);
+    padding-block: var(--space-m) var(--space-l);
+  }
+
+  .brand {
+    font-size: var(--font-l);
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+  }
+
+  nav {
+    font-size: var(--font-m);
+    font-weight: 600;
+  }
+
+  .site-footer {
+    padding-block: var(--space-xl) var(--space-l);
+    color: var(--text-muted);
+    font-size: var(--font-s);
+  }
+</style>

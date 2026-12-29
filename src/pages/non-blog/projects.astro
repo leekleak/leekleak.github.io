@@ -1,0 +1,22 @@
+---
+import GameGrid from '../../components/GameGrid.astro';
+import SoftwareList from '../../components/SoftwareList.astro';
+import Base from '../../layouts/Base.astro';
+---
+
+<Base title="Projects" description="Software and games by tintotint">
+  <h1 class="heading" id="software">software</h1>
+  <SoftwareList showTime />
+  <h1 class="heading" id="games">games</h1>
+  <GameGrid details />
+</Base>
+
+<style>
+  h1 {
+    margin-bottom: var(--space-m);
+  }
+
+  h1:not(:first-child) {
+    margin-top: var(--space-xl);
+  }
+</style>

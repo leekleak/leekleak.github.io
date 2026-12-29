@@ -1,0 +1,23 @@
+---
+import PageHeading from '../../components/PageHeading.astro';
+import PostCard from '../../components/PostCard.astro';
+import Base from '../../layouts/Base.astro';
+import { getPosts, sectionOf } from '../../lib/content';
+import { SECTIONS, SITE } from '../../lib/site';
+
+export function getStaticPaths() {
+  return Object.entries(SECTIONS).map(([section, title]) => ({ params: { section }, props: { title } }));
+}
+
+const { section } = Astro.params;
+const { title } = Astro.props;
+const posts = (await getPosts()).filter((post) => sectionOf(post) === section);
+const feed = `/${section}/index.xml`;
+---
+
+<Base title={title} feed={{ title: `${title} on ${SITE.title}`, href: feed }}>
+  <PageHeading title={title} feed={feed} />
+  <div class="card-grid">
+    {posts.map((post, i) => <PostCard post={post} eager={i < 2} />)}
+  </div>
+</Base>

@@ -1,0 +1,80 @@
+---
+import { Image } from 'astro:assets';
+import { games } from '../lib/projects';
+
+interface Props {
+  details?: boolean;
+}
+const { details = false } = Astro.props;
+---
+
+<ul>
+  {games.map(({ title, description, time, link, image }) => (
+    <li>
+      <Image src={image} alt="" layout="none" width={Math.min(560, image.width)} widths={[280, 560]} sizes="(max-width: 560px) 100vw, 282px" />
+      <h3><a href={link}>{title}</a></h3>
+      {details && (
+        <>
+          <p>{description}</p>
+          <p>{time}</p>
+        </>
+      )}
+    </li>
+  ))}
+</ul>
+
+<style>
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+    gap: var(--space-l) var(--space-m);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    position: relative;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 161 / 128;
+    object-fit: cover;
+    border-radius: var(--radius);
+  }
+
+  h3 {
+    margin: var(--space-xs) 0 0;
+    font-size: var(--font-l);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  a::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+
+  li:hover a {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+
+  p {
+    margin: var(--space-2xs) 0 0;
+    color: var(--text-muted);
+    font-size: var(--font-s);
+    line-height: 1.4;
+  }
+
+  p + p {
+    margin-top: 0;
+  }
+</style>

@@ -1,0 +1,21 @@
+---
+import PageHeading from '../../../components/PageHeading.astro';
+import PostCard from '../../../components/PostCard.astro';
+import Base from '../../../layouts/Base.astro';
+import { getTags } from '../../../lib/content';
+import { SITE } from '../../../lib/site';
+
+export async function getStaticPaths() {
+  return (await getTags()).map(({ slug, ...props }) => ({ params: { tag: slug }, props }));
+}
+
+const { name, posts } = Astro.props;
+const feed = `/tags/${Astro.params.tag}/index.xml`;
+---
+
+<Base title={name} feed={{ title: `${name} on ${SITE.title}`, href: feed }}>
+  <PageHeading prefix="tagged" title={name} feed={feed} />
+  <div class="card-grid">
+    {posts.map((post, i) => <PostCard post={post} eager={i < 2} />)}
+  </div>
+</Base>

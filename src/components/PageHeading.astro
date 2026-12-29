@@ -1,0 +1,13 @@
+---
+interface Props {
+  title: string;
+  prefix?: string;
+  feed?: string;
+}
+const { title, prefix, feed } = Astro.props;
+---
+
+<div class="heading-row">
+  <h1 class="heading lower">{prefix && <span class="light">{prefix}</span>} {title}</h1>
+  {feed && <a class="browse" href={feed}>rss</a>}
+</div>

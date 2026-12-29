@@ -1,0 +1,122 @@
+---
+import Bars from '../components/Bars.astro';
+import GameGrid from '../components/GameGrid.astro';
+import PostCard from '../components/PostCard.astro';
+import SoftwareList from '../components/SoftwareList.astro';
+import Base from '../layouts/Base.astro';
+import { getPosts } from '../lib/content';
+import { NAV } from '../lib/site';
+
+const recent = (await getPosts()).slice(0, 2);
+---
+
+<Base header={false}>
+  <div class="hero">
+    <div class="intro">
+      <h1><span>welcome to the page of</span> tintotint</h1>
+      <nav aria-label="Main">
+        home of:
+        <ul>
+          {NAV.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+    <div class="bars"><Bars length={1000} /></div>
+  </div>
+
+  <div class="container">
+    <section class="posts">
+      <div class="heading-row">
+        <h2 class="heading"><span class="light">recent</span> blog posts</h2>
+        <a class="browse" href="/feed/">browse <b>all →</b></a>
+      </div>
+      <div class="card-grid">
+        {recent.map((post) => <PostCard post={post} />)}
+      </div>
+    </section>
+
+    <section class="software">
+      <h2 class="heading">software</h2>
+      <SoftwareList />
+    </section>
+
+    <section>
+      <div class="heading-row">
+        <h2 class="heading">games</h2>
+        <a class="browse" href="https://tintotint.itch.io/">browse <b>all →</b></a>
+      </div>
+      <GameGrid />
+    </section>
+  </div>
+</Base>
+
+<style>
+  .hero {
+    display: flex;
+    flex-direction: column;
+    width: 304px;
+    min-height: 100vh;
+    min-height: 100svh;
+    margin-inline: auto;
+    padding-top: clamp(48px, 19svh, 200px);
+    font-size: var(--font-xl);
+    line-height: 30px;
+  }
+
+  h1 {
+    margin: 0 0 28px;
+    font-size: 34px;
+    line-height: 40px;
+  }
+
+  h1 span {
+    display: block;
+    font-size: var(--font-xl);
+    font-weight: 400;
+    line-height: 30px;
+    white-space: nowrap;
+  }
+
+  .hero ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hero a {
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .hero a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+  }
+
+  .bars {
+    position: relative;
+    flex: 1;
+    min-height: 320px;
+    margin: clamp(40px, 10svh, 100px) 22px 0;
+    overflow: hidden;
+  }
+
+  .bars :global(svg) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 260px;
+  }
+
+  section {
+    margin-top: var(--space-xl);
+  }
+
+  .posts {
+    margin-top: 96px;
+  }
+
+  .software h2 {
+    margin-bottom: var(--space-m);
+  }
+</style>

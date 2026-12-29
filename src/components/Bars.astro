@@ -1,0 +1,21 @@
+---
+interface Props {
+  /** Bar length in viewBox units, where each bar is 17 wide. */
+  length: number;
+}
+const { length } = Astro.props;
+const bars = [
+  ['blue', 0, 103],
+  ['purple', 22.5, 82],
+  ['red', 45, 61],
+  ['orange', 67.5, 40],
+  ['yellow', 90, 19],
+  ['green', 113, 0],
+] as const;
+---
+
+<svg viewBox={`0 0 130 ${length}`} aria-hidden="true">
+  {bars.map(([color, x, top]) => (
+    <path d={`M${x + 17} ${top}L${x} ${top + 15.5}V${length}H${x + 17}Z`} fill={`var(--${color})`} />
+  ))}
+</svg>

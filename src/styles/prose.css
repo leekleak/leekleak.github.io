@@ -1,0 +1,169 @@
+.prose {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.prose :is(h1, h2, h3, h4) {
+  margin: 1em 0 0.75em;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.prose h1 {
+  margin-bottom: 0.8em;
+  font-size: var(--font-3xl);
+}
+
+.prose h2 {
+  font-size: var(--font-2xl);
+}
+
+.prose h3 {
+  margin-bottom: var(--space-s);
+  font-size: var(--font-xl);
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose :is(p, ul, ol, table, pre, details, blockquote, figure) {
+  margin: 0 0 var(--space-s);
+}
+
+.prose :is(ul, ol) {
+  padding-left: var(--space-m);
+}
+
+.prose li > :is(ul, ol) {
+  margin-bottom: 0;
+}
+
+.prose a {
+  text-decoration-color: var(--orange);
+  text-decoration-thickness: 2px;
+}
+
+.prose a:hover {
+  text-decoration-color: currentColor;
+}
+
+.prose figure {
+  text-align: center;
+}
+
+.prose figure img {
+  width: auto;
+  max-height: 640px;
+  border-radius: var(--radius);
+}
+
+.prose figcaption {
+  margin-top: var(--space-xs);
+  color: var(--text-muted);
+  font-size: var(--font-s);
+  line-height: 1.4;
+}
+
+.prose :is(h1, h2, h3) img {
+  width: 40px;
+  height: 40px;
+  margin-right: var(--space-xs);
+  border-radius: var(--radius);
+  object-fit: cover;
+  vertical-align: middle;
+}
+
+.prose .flow-row {
+  display: flex;
+  gap: var(--space-s);
+  justify-content: center;
+}
+
+.prose .flow-row figure {
+  flex: 0 1 300px;
+  min-width: 0;
+}
+
+.prose blockquote {
+  padding-left: var(--space-s);
+  border-left: 5px solid var(--yellow);
+}
+
+.prose blockquote > * {
+  margin-block: 0 var(--space-xs);
+}
+
+.prose code {
+  padding: 0.15em 0.35em;
+  border-radius: 4px;
+  background: var(--surface);
+  font-size: 0.88em;
+}
+
+.prose pre {
+  padding: var(--space-s);
+  overflow-x: auto;
+  border-radius: var(--radius);
+  background: var(--surface) !important;
+  font-size: var(--font-s);
+  line-height: 1.5;
+}
+
+.prose pre code {
+  padding: 0;
+  background: none;
+}
+
+.prose pre.stats {
+  white-space: pre-wrap;
+}
+
+.prose table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: var(--font-s);
+}
+
+.prose :is(th, td) {
+  padding: var(--space-xs) var(--space-s);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.prose th {
+  border-bottom: 2px solid var(--text);
+}
+
+.prose details {
+  padding: var(--space-xs) var(--space-s);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.prose summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.prose details figure {
+  margin: var(--space-s) 0 var(--space-xs);
+}
+
+.prose iframe {
+  max-width: 100%;
+}
+
+/* Darker takes on the palette, so the text keeps enough contrast on white. */
+.prose .bad {
+  color: #b8383c;
+}
+
+.prose .ok {
+  color: #17749b;
+}
+
+.prose .good {
+  color: #3c7d28;
+}

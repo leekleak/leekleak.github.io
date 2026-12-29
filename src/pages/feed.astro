@@ -1,0 +1,27 @@
+---
+import PageHeading from '../components/PageHeading.astro';
+import PostCard from '../components/PostCard.astro';
+import Base from '../layouts/Base.astro';
+import { getPosts } from '../lib/content';
+import { SECTIONS } from '../lib/site';
+
+const posts = await getPosts();
+---
+
+<Base title="Blog posts">
+  <PageHeading prefix="all" title="blog posts" feed="/index.xml" />
+  <ul class="links lower">
+    {Object.entries(SECTIONS).map(([slug, title]) => <li><a href={`/${slug}/`}>{title}</a></li>)}
+    <li><a href="/tags/">Tags</a></li>
+  </ul>
+  <div class="card-grid">
+    {posts.map((post, i) => <PostCard post={post} eager={i < 2} />)}
+  </div>
+</Base>
+
+<style>
+  ul {
+    margin-bottom: var(--space-m);
+    color: var(--text-muted);
+  }
+</style>

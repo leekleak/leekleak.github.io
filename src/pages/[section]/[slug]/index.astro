@@ -1,0 +1,99 @@
+---
+import { getImage, Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Toc from '../../../components/Toc.astro';
+import Base from '../../../layouts/Base.astro';
+import { getPosts, isoDate, sectionOf, tagSlug } from '../../../lib/content';
+import { SECTIONS } from '../../../lib/site';
+import '../../../styles/prose.css';
+
+export async function getStaticPaths() {
+  return (await getPosts()).map((post) => {
+    const [section, slug] = post.id.split('/');
+    return { params: { section, slug }, props: { post } };
+  });
+}
+
+const { post } = Astro.props;
+const { title, summary, date, tags, toc, cover } = post.data;
+const { Content, headings } = await render(post);
+const section = sectionOf(post);
+const social = await getImage({
+  src: cover.image,
+  width: Math.min(1200, cover.image.width),
+  format: cover.image.format === 'svg' ? 'png' : 'jpg',
+  layout: 'none',
+});
+---
+
+<Base title={title} description={summary} type="article" image={social.src}>
+  <article>
+    <header>
+      <h1 class="heading">{title}</h1>
+      <Image
+        src={cover.image}
+        alt={cover.alt}
+        layout="none"
+        width={Math.min(880, cover.image.width)}
+        widths={[440, 880, 1760]}
+        sizes="(max-width: 920px) 100vw, 880px"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </header>
+    <div class="body">
+      {toc && <Toc headings={headings} />}
+      <div class="text">
+        <div class="prose"><Content /></div>
+        <footer>
+          <time datetime={isoDate(date)}>{isoDate(date)}</time>
+          <a class="lower" href={`/${section}/`}>{SECTIONS[section]}</a>
+          {tags.map((tag) => <a href={`/tags/${tagSlug(tag)}/`}>#{tagSlug(tag)}</a>)}
+        </footer>
+      </div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  h1 {
+    font-size: var(--font-3xl);
+  }
+
+  footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-s);
+    margin-top: var(--space-l);
+    padding-top: var(--space-s);
+    border-top: 1px solid var(--line);
+    color: var(--text-muted);
+    font-size: var(--font-s);
+  }
+
+  header img {
+    display: block;
+    margin-top: var(--space-m);
+    width: 100%;
+    max-height: 480px;
+    object-fit: cover;
+    border-radius: var(--radius);
+  }
+
+  .body {
+    margin-top: var(--space-s);
+  }
+
+  @media (min-width: 1000px) {
+    .body {
+      display: grid;
+      grid-template-columns: minmax(0, 640px) minmax(0, 1fr);
+      gap: var(--space-l);
+      margin-top: var(--space-l);
+    }
+
+    .text {
+      grid-area: 1 / 1;
+    }
+  }
+</style>

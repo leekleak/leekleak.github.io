@@ -1,0 +1,318 @@
+---
+import { getImage, Image } from 'astro:assets';
+import PageHeading from '../../components/PageHeading.astro';
+import Base from '../../layouts/Base.astro';
+import { getAlbums } from '../../lib/content';
+import { placeholder } from '../../lib/placeholder';
+import { SITE } from '../../lib/site';
+
+const LARGE = 2048;
+// Typical row heights once .grid has stretched its rows to fill the width.
+const ROW = { narrow: 180, wide: 255 };
+
+const albums = await Promise.all(
+  (await getAlbums()).map(async (album) => ({
+    id: album.id,
+    title: album.data.title,
+    photos: await Promise.all(
+      album.data.photos.map(async ({ image, file, alt }) => {
+        const scale = Math.min(1, LARGE / Math.max(image.width, image.height));
+        const large = await getImage({ src: image, width: Math.round(image.width * scale), layout: 'none' });
+        return {
+          image,
+          alt,
+          ratio: image.width / image.height,
+          large: large.src,
+          original: `/photography/${album.id}/${file}`,
+          preview: await placeholder(`src/content/photography/${album.id}/${file}`),
+        };
+      }),
+    ),
+  })),
+);
+---
+
+<Base
+  title="Photos"
+  description="Photos taken by tintotint"
+  feed={{ title: `Photography on ${SITE.title}`, href: '/photography/index.xml' }}
+>
+  <PageHeading title="photos" feed="/photography/index.xml" />
+
+  {albums.map(({ id, title, photos }) => (
+    <section id={id}>
+      <h2>{title}</h2>
+      <ul class="grid">
+        {photos.map(({ image, alt, ratio, large, original, preview }) => (
+          <li style={`--ratio: ${ratio.toFixed(4)}`}>
+            <a
+              href={original}
+              data-large={large}
+              data-width={image.width}
+              data-height={image.height}
+              style={`background-image: url(${preview})`}
+            >
+              <Image
+                src={image}
+                alt={alt}
+                layout="none"
+                width={960}
+                widths={[240, 320, 480, 640, 800, 960]}
+                sizes={`(max-width: 700px) ${Math.round(ratio * ROW.narrow)}px, ${Math.round(ratio * ROW.wide)}px`}
+              />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+
+  <dialog id="viewer" aria-label="Photo">
+    <figure>
+      <img alt="" />
+      <figcaption aria-live="polite"></figcaption>
+    </figure>
+    <button class="prev" aria-label="Previous photo">←</button>
+    <button class="next" aria-label="Next photo">→</button>
+    <button class="close" aria-label="Close">×</button>
+  </dialog>
+</Base>
+
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>('#viewer')!;
+  const img = viewer.querySelector('img')!;
+  const caption = viewer.querySelector('figcaption')!;
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.grid a')];
+  let current = 0;
+
+  function show(index: number) {
+    current = (index + links.length) % links.length;
+    const link = links[current]!;
+    const thumb = link.querySelector('img')!;
+    const { dataset } = link;
+    const { alt } = thumb;
+    const loaded = thumb.complete && thumb.naturalWidth > 0;
+    // Drop the old photo right away and show the new one's thumbnail until it loads.
+    img.removeAttribute('src');
+    img.width = Number(dataset.width);
+    img.height = Number(dataset.height);
+    img.style.setProperty('--ratio', String(img.width / img.height));
+    img.style.backgroundImage = loaded ? `url("${thumb.currentSrc}")` : link.style.backgroundImage;
+    img.alt = alt;
+    img.src = dataset.large!;
+    caption.textContent = alt;
+    for (const near of [current + 1, current - 1]) {
+      const link = links[(near + links.length) % links.length]!;
+      new Image().src = link.dataset.large!;
+    }
+  }
+
+  for (const link of links) {
+    const thumb = link.querySelector('img')!;
+    const fail = () => thumb.classList.add('failed');
+    if (thumb.complete && thumb.src && !thumb.naturalWidth) fail();
+    thumb.addEventListener('error', fail);
+  }
+
+  links.forEach((link, index) =>
+    link.addEventListener('click', (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      show(index);
+      viewer.showModal();
+    }),
+  );
+
+  viewer.querySelector('.prev')!.addEventListener('click', () => show(current - 1));
+  viewer.querySelector('.next')!.addEventListener('click', () => show(current + 1));
+  viewer.addEventListener('click', (event) => {
+    const target = event.target as Element;
+    if (target.matches('dialog, figure, .close')) viewer.close();
+  });
+  viewer.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft') show(current - 1);
+    if (event.key === 'ArrowRight') show(current + 1);
+  });
+  viewer.addEventListener('close', () => links[current]!.focus());
+
+  let startX = 0;
+  let startY = 0;
+  viewer.addEventListener('touchstart', ({ touches }) => {
+    startX = touches.length === 1 ? touches[0]!.clientX : NaN;
+    startY = touches[0]!.clientY;
+  }, { passive: true });
+  viewer.addEventListener('touchend', ({ changedTouches }) => {
+    const x = changedTouches[0]!.clientX - startX;
+    const y = changedTouches[0]!.clientY - startY;
+    if (Math.abs(x) > 50 && Math.abs(x) > Math.abs(y)) show(current + (x < 0 ? 1 : -1));
+  });
+</script>
+
+<style>
+  section + section {
+    margin-top: var(--space-xl);
+  }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    margin: 0 0 var(--space-m);
+    font-size: var(--font-xl);
+    line-height: 1.2;
+  }
+
+  h2::after {
+    flex: 1;
+    height: 2px;
+    background: var(--line);
+    content: '';
+  }
+
+  /* Justified rows: widths grow in proportion to the ratio, so heights match. */
+  .grid {
+    --row: 220px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .grid::after {
+    flex: 1e6 1 0;
+    content: '';
+  }
+
+  @media (max-width: 700px) {
+    .grid {
+      --row: 150px;
+    }
+  }
+
+  .grid li {
+    flex: var(--ratio) 1 calc(var(--ratio) * var(--row));
+  }
+
+  .grid a {
+    display: block;
+    aspect-ratio: var(--ratio);
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--surface) center / cover;
+  }
+
+  .grid img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* Firefox shows the alt text until the photo loads. */
+    color: transparent;
+    transition: opacity 0.15s;
+  }
+
+  .grid img.failed {
+    color: inherit;
+  }
+
+  .grid a:hover img {
+    opacity: 0.85;
+  }
+
+  dialog {
+    width: 100vw;
+    max-width: none;
+    height: 100vh;
+    height: 100dvh;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #fff;
+  }
+
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.88);
+  }
+
+  :global(html:has(dialog[open])) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
+  figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-s);
+    height: 100%;
+    margin: 0;
+    padding: var(--space-m) 80px;
+  }
+
+  figure img {
+    width: min(100%, (100dvh - 130px) * var(--ratio, 1));
+    height: auto;
+    border-radius: var(--radius);
+    background: rgb(255 255 255 / 0.08) center / cover;
+    color: transparent;
+  }
+
+  figcaption {
+    font-size: var(--font-l);
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  button {
+    position: absolute;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 0.45);
+    color: #fff;
+    font-family: inherit;
+    font-size: var(--font-xl);
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: rgb(255 255 255 / 0.25);
+  }
+
+  .prev,
+  .next {
+    top: calc(50% - 24px);
+  }
+
+  .prev {
+    left: var(--space-s);
+  }
+
+  .next {
+    right: var(--space-s);
+  }
+
+  .close {
+    top: var(--space-s);
+    right: var(--space-s);
+  }
+
+  @media (max-width: 700px) {
+    figure {
+      padding: var(--space-s);
+    }
+
+    .prev,
+    .next {
+      top: auto;
+      bottom: var(--space-s);
+    }
+  }
+</style>

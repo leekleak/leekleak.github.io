@@ -1,0 +1,85 @@
+---
+import { Image } from 'astro:assets';
+import { software } from '../lib/projects';
+
+interface Props {
+  showTime?: boolean;
+}
+const { showTime = false } = Astro.props;
+---
+
+<ul style={`--rows: ${Math.max(3, Math.ceil(software.length / 2))}`}>
+  {software.map(({ title, description, time, link, image }) => (
+    <li>
+      <Image src={image} alt="" width={56} height={56} widths={[56, 112]} sizes="56px" fit="cover" layout="none" />
+      <div>
+        <h3><a href={link}>{title}</a></h3>
+        <p>{description}</p>
+        {showTime && <p>{time}</p>}
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  ul {
+    display: grid;
+    gap: var(--space-m);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 860px) {
+    ul {
+      grid-template-rows: repeat(var(--rows), auto);
+      grid-auto-columns: 1fr;
+      grid-auto-flow: column;
+    }
+  }
+
+  li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+  }
+
+  img {
+    flex: none;
+    border-radius: var(--radius);
+  }
+
+  h3 {
+    margin: 0;
+    font-size: var(--font-l);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  a::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+
+  li:hover a {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+
+  p {
+    margin: var(--space-2xs) 0 0;
+    color: var(--text-muted);
+    font-size: var(--font-s);
+    line-height: 1.4;
+  }
+
+  p + p {
+    margin-top: 0;
+  }
+</style>

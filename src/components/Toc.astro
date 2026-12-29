@@ -1,0 +1,90 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+const headings = Astro.props.headings.filter(({ depth }) => depth <= 3);
+const top = Math.min(...headings.map(({ depth }) => depth));
+---
+
+<details class="narrow">
+  <summary>Table of contents</summary>
+  <ul>
+    {headings.map(({ depth, slug, text }) => (
+      <li style={`--level: ${depth - top}`}><a href={`#${slug}`}>{text.trim()}</a></li>
+    ))}
+  </ul>
+</details>
+<nav class="wide" aria-label="Table of contents">
+  <ul>
+    {headings.map(({ depth, slug, text }) => (
+      <li style={`--level: ${depth - top}`}><a href={`#${slug}`}>{text.trim()}</a></li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  ul {
+    margin: 0;
+    padding: 0;
+    font-size: var(--font-s);
+    line-height: 1.4;
+    list-style: none;
+  }
+
+  li {
+    padding: var(--space-2xs) 0 var(--space-2xs) calc(var(--level) * var(--space-s));
+  }
+
+  li a {
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  li[style='--level: 0'] a {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  li a:hover {
+    color: var(--text);
+    text-decoration: underline;
+  }
+
+  .narrow {
+    margin-bottom: 32px;
+    padding: var(--space-xs) var(--space-s);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .narrow summary {
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .narrow ul {
+    margin-top: var(--space-xs);
+  }
+
+  .wide {
+    display: none;
+  }
+
+  @media (min-width: 1000px) {
+    .narrow {
+      display: none;
+    }
+
+    .wide {
+      position: sticky;
+      top: var(--space-m);
+      display: block;
+      grid-area: 1 / 2;
+      align-self: start;
+      max-height: calc(100vh - 2 * var(--space-m));
+      overflow-y: auto;
+    }
+  }
+</style>
