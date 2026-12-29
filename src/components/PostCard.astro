@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { isoDate, postUrl, type Post } from '../lib/content';
+import { imagePreview } from '../lib/placeholder';
 
 interface Props {
   post: Post;
@@ -19,6 +20,7 @@ const { title, summary, date, cover } = post.data;
     widths={[430, 860, 1290]}
     sizes="(max-width: 744px) 100vw, 428px"
     loading={eager ? 'eager' : 'lazy'}
+    style={await imagePreview(cover.image)}
   />
   <h3><a href={postUrl(post)}>{title}</a></h3>
   <p>{summary}</p>

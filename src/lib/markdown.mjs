@@ -1,5 +1,7 @@
+import { fileURLToPath } from 'node:url';
 import GithubSlugger from 'github-slugger';
 import { defineHastPlugin } from 'satteri';
+import { previewStyle } from './placeholder.ts';
 
 const isBlank = (node) => node.type === 'text' && !node.value.trim();
 const isImage = (node) => node.type === 'element' && node.tagName === 'img';
@@ -30,6 +32,20 @@ export const figures = defineHastPlugin({
           };
         }),
       );
+    },
+  },
+});
+
+/** Shows a blurred preview behind local images while they load. */
+export const previews = defineHastPlugin({
+  name: 'previews',
+  element: {
+    filter: ['img'],
+    async visit(node, ctx) {
+      const src = decodeURI(node.properties.src ?? '');
+      if (!ctx.data.astro?.localImagePaths.has(src)) return;
+      const path = fileURLToPath(new URL(node.properties.src, ctx.fileURL));
+      ctx.setProperty(node, 'style', await previewStyle(path));
     },
   },
 });

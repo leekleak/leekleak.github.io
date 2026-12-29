@@ -7,7 +7,7 @@ toc: true
 tags:
   - Programming
 cover:
-  image: "./cover.svg"
+  image: "./cover.png"
   alt: "Traffic Light cover"
 ---
 

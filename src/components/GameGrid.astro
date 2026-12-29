@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import { imagePreview } from '../lib/placeholder';
 import { games } from '../lib/projects';
 
 interface Props {
@@ -9,9 +10,9 @@ const { details = false } = Astro.props;
 ---
 
 <ul>
-  {games.map(({ title, description, time, link, image }) => (
+  {games.map(async ({ title, description, time, link, image }) => (
     <li>
-      <Image src={image} alt="" layout="none" width={Math.min(560, image.width)} widths={[280, 560]} sizes="(max-width: 560px) 100vw, 282px" />
+      <Image src={image} alt="" layout="none" width={Math.min(560, image.width)} widths={[280, 560]} sizes="(max-width: 560px) 100vw, 282px" style={await imagePreview(image)} />
       <h3><a href={link}>{title}</a></h3>
       {details && (
         <>

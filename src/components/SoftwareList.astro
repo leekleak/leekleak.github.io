@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import { imagePreview } from '../lib/placeholder';
 import { software } from '../lib/projects';
 
 interface Props {
@@ -9,9 +10,9 @@ const { showTime = false } = Astro.props;
 ---
 
 <ul style={`--rows: ${Math.max(3, Math.ceil(software.length / 2))}`}>
-  {software.map(({ title, description, time, link, image }) => (
+  {software.map(async ({ title, description, time, link, image }) => (
     <li>
-      <Image src={image} alt="" width={56} height={56} widths={[56, 112]} sizes="56px" fit="cover" layout="none" />
+      <Image src={image} alt="" width={56} height={56} widths={[56, 112]} sizes="56px" fit="cover" layout="none" style={await imagePreview(image)} />
       <div>
         <h3><a href={link}>{title}</a></h3>
         <p>{description}</p>

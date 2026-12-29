@@ -4,6 +4,7 @@ import { render } from 'astro:content';
 import Toc from '../../../components/Toc.astro';
 import Base from '../../../layouts/Base.astro';
 import { getPosts, isoDate, tagSlug } from '../../../lib/content';
+import { imagePreview } from '../../../lib/placeholder';
 import '../../../styles/prose.css';
 
 export async function getStaticPaths() {
@@ -37,6 +38,7 @@ const social = await getImage({
         sizes="(max-width: 920px) 100vw, 880px"
         loading="eager"
         fetchpriority="high"
+        style={await imagePreview(cover.image)}
       />
     </header>
     <div class="body">

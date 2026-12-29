@@ -1,3 +1,4 @@
+import type { ImageMetadata } from 'astro';
 import sharp from 'sharp';
 
 const cache = new Map<string, Promise<string>>();
@@ -15,4 +16,12 @@ export function placeholder(path: string) {
     );
   }
   return cache.get(path)!;
+}
+
+export const previewStyle = async (path: string) => `background: center / cover url(${await placeholder(path)})`;
+
+/** Astro leaves `fsPath` out of the types, and doesn't set it on SVGs from content collections. */
+export function imagePreview(image: ImageMetadata) {
+  const { fsPath } = image as ImageMetadata & { fsPath?: string };
+  return fsPath ? previewStyle(fsPath) : undefined;
 }

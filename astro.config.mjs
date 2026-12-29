@@ -1,13 +1,13 @@
 import { defineConfig } from 'astro/config';
 import { satteri } from '@astrojs/markdown-satteri';
-import { figures, headingIds, stripComments } from './src/lib/markdown.mjs';
+import { figures, headingIds, previews, stripComments } from './src/lib/markdown.mjs';
 
 export default defineConfig({
   site: 'https://tintotint.eu',
   // Only our own SVG covers are processed, to get PNG previews for link embeds.
   image: { layout: 'constrained', responsiveStyles: true, dangerouslyProcessSVG: true },
   markdown: {
-    processor: satteri({ hastPlugins: [figures, headingIds, stripComments] }),
+    processor: satteri({ hastPlugins: [figures, previews, headingIds, stripComments] }),
     shikiConfig: { theme: 'github-light' },
   },
   // URLs from the old Hugo site. See scripts/check-links.mjs.
