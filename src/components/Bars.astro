@@ -1,21 +1,87 @@
 ---
-interface Props {
-  /** Bar length in viewBox units, where each bar is 17 wide. */
-  length: number;
-}
-const { length } = Astro.props;
-const bars = [
-  ['blue', 0, 103],
-  ['purple', 22.5, 82],
-  ['red', 45, 61],
-  ['orange', 67.5, 40],
-  ['yellow', 90, 19],
-  ['green', 113, 0],
-] as const;
+// Ordered from the outermost bar to the innermost.
+const sides = {
+  left: ['blue', 'purple', 'red'],
+  right: ['green', 'yellow', 'orange'],
+};
 ---
 
-<svg viewBox={`0 0 130 ${length}`} aria-hidden="true">
-  {bars.map(([color, x, top]) => (
-    <path d={`M${x + 17} ${top}L${x} ${top + 15.5}V${length}H${x + 17}Z`} fill={`var(--${color})`} />
-  ))}
-</svg>
+<div class="bars" aria-hidden="true">
+  {Object.entries(sides).map(([side, colors]) =>
+    colors.map((color, i) => <span class={side} style={`--i: ${i}; color: var(--${color})`} />)
+  )}
+</div>
+
+<style>
+  /* Global so the page can reserve room for the bend. */
+  :global(:root) {
+    --bars-width: min(260px, 100vw - 2 * var(--gutter));
+    --bar: calc(var(--bars-width) * 35 / 260);
+    --bar-pitch: calc((var(--bars-width) - var(--bar)) / 5);
+    --bars-bend: calc(var(--radius) + var(--bar) + 2 * var(--bar-pitch));
+  }
+
+  .bars {
+    --cut: calc(var(--bars-width) * 237 / 260);
+    --start: calc(50% - var(--bars-width) / 2);
+    --end: calc(50% + var(--bars-width) / 2);
+    position: relative;
+    clip-path: polygon(
+      0 var(--cut),
+      var(--start) var(--cut),
+      var(--end) 0,
+      100% 0,
+      100% 100%,
+      0 100%
+    );
+  }
+
+  span {
+    --offset: calc(var(--i) * var(--bar-pitch));
+    --inner-edge: calc(50% + var(--bars-width) / 2 - var(--bar) - var(--offset));
+    position: absolute;
+    top: 0;
+    bottom: calc(2 * var(--bar-pitch) - var(--offset));
+    border: 0 solid currentColor;
+    border-bottom-width: var(--bar);
+  }
+
+  /* Rounds the inside corner, which a border thicker than its radius leaves
+     square. Overlaps the borders by 1px so no seam shows. */
+  span::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    width: calc(var(--radius) + 1px);
+    height: calc(var(--radius) + 1px);
+    background: radial-gradient(
+      circle at var(--center) 0,
+      transparent calc(var(--radius) - 0.5px),
+      currentColor calc(var(--radius) + 0.5px)
+    );
+  }
+
+  .left {
+    left: 0;
+    right: var(--inner-edge);
+    border-right-width: var(--bar);
+    border-bottom-right-radius: var(--radius);
+  }
+
+  .left::after {
+    --center: 0;
+    right: -1px;
+  }
+
+  .right {
+    left: var(--inner-edge);
+    right: 0;
+    border-left-width: var(--bar);
+    border-bottom-left-radius: var(--radius);
+  }
+
+  .right::after {
+    --center: 100%;
+    left: -1px;
+  }
+</style>
