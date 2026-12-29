@@ -244,43 +244,49 @@ const albums = await Promise.all(
     max-height: none;
     padding: 0;
     border: 0;
-    background: none;
+    overflow: hidden;
+    background: #000;
     color: #fff;
-  }
-
-  dialog::backdrop {
-    background: rgb(0 0 0 / 0.88);
   }
 
   :global(html:has(dialog[open])) {
     overflow: hidden;
-    scrollbar-gutter: stable;
   }
 
   figure {
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: var(--space-s);
     height: 100%;
     margin: 0;
-    padding: var(--space-m) 80px;
   }
 
   figure img {
-    width: min(100%, (100dvh - 130px) * var(--ratio, 1));
+    width: min(100%, 100dvh * var(--ratio, 1));
     height: auto;
-    border-radius: var(--radius);
     background: rgb(255 255 255 / 0.08) center / cover;
     color: transparent;
   }
 
   figcaption {
+    position: absolute;
+    bottom: var(--space-s);
+    left: 50%;
+    width: max-content;
+    max-width: calc(100% - 160px);
+    padding: var(--space-xs) var(--space-s);
+    border-radius: var(--radius);
+    background: rgb(0 0 0 / 0.45);
+    transform: translateX(-50%);
+    pointer-events: none;
     font-size: var(--font-l);
     font-weight: 600;
     line-height: 1.35;
     text-align: center;
+  }
+
+  figcaption:empty {
+    display: none;
   }
 
   button {
@@ -328,10 +334,6 @@ const albums = await Promise.all(
   }
 
   @media (max-width: 700px) {
-    figure {
-      padding: var(--space-s);
-    }
-
     .prev,
     .next {
       top: auto;
