@@ -3,6 +3,8 @@ title: "Europa Universalis 4 is the ultimate power fantasy"
 summary: "And that's quite fun to think about."
 date: 2026-02-14
 draft: false
+tags:
+  - Whacky Corner
 cover:
   image: "./header.jpg"
   alt: "Europa Universalis 4 banner"

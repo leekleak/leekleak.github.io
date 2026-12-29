@@ -4,6 +4,8 @@ summary: "The making of Traffic Light or how I learned to hate Google"
 date: 2025-11-18
 draft: false
 toc: true
+tags:
+  - Programming
 cover:
   image: "./cover.svg"
   alt: "Traffic Light cover"

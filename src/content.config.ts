@@ -1,7 +1,6 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { SECTIONS } from './lib/site';
 
 // Keep the folder path as the id: it is the post's public URL.
 const generateId = ({ entry }: { entry: string }) => entry.replace(/\/index\.md$/, '');
@@ -16,7 +15,7 @@ const base = z.object({
 const posts = defineCollection({
   loader: glob({
     base: './src/content',
-    pattern: `{${Object.keys(SECTIONS).join(',')}}/*/index.md`,
+    pattern: ['*/*/index.md', '!photography/**'],
     generateId,
   }),
   schema: ({ image }) =>

@@ -4,6 +4,7 @@ summary: "Investigating the use of LLMs in the Android FOSS community"
 date: 2026-09-15
 draft: false
 tags:
+  - Whacky Corner
   - Open Source
 cover:
   image: "./header.png"

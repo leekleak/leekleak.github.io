@@ -4,6 +4,8 @@ summary: "I've genuinely not worked on a single project for so long."
 date: 2026-02-16
 draft: false
 toc: true
+tags:
+  - Programming
 cover:
   image: "./cover.svg"
   alt: "Traffic Light cover"

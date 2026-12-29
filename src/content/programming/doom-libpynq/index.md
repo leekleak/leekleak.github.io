@@ -4,6 +4,8 @@ summary: "Ported DOOM to libpynq. It was mostly fun."
 date: 2025-10-12
 draft: false
 toc: true
+tags:
+  - Programming
 cover:
   image: "./cover.webp"
   alt: "PYNQ running DOOM"

@@ -5,6 +5,7 @@ date: 2026-02-24
 toc: true
 draft: false
 tags:
+  - Programming
   - KDE
   - Design
   - Open Source

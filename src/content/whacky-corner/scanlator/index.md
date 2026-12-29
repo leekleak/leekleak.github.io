@@ -4,6 +4,8 @@ summary: 'Yeah. You read that right, and I have data to prove it!'
 date: 2025-10-03
 draft: false
 toc: true
+tags:
+  - Whacky Corner
 cover:
   image: "./images/cover.jpg"
   alt: "Logo of my scanlation 'group'"

@@ -3,12 +3,6 @@ export const SITE = {
   description: "tintotint's personal website to document their antics",
 };
 
-export const SECTIONS: Record<string, string> = {
-  games: 'Games',
-  programming: 'Programming',
-  'whacky-corner': 'Whacky Corner',
-};
-
 export const NAV = [
   { label: 'blogs', href: '/feed/' },
   { label: 'projects', href: '/non-blog/projects/' },

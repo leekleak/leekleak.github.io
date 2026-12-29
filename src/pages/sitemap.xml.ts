@@ -1,6 +1,5 @@
 import type { APIRoute } from 'astro';
-import { getAlbums, getPosts, getTags, isoDate, postUrl, sectionOf } from '../lib/content';
-import { SECTIONS } from '../lib/site';
+import { getAlbums, getPosts, getTags, isoDate, postUrl } from '../lib/content';
 
 export const GET: APIRoute = async ({ site }) => {
   const posts = await getPosts();
@@ -10,10 +9,6 @@ export const GET: APIRoute = async ({ site }) => {
     ['/feed/', posts[0]?.data.date],
     ['/non-blog/projects/'],
     ['/photography/', album?.data.date],
-    ...Object.keys(SECTIONS).map((section): [string, Date?] => [
-      `/${section}/`,
-      posts.find((post) => sectionOf(post) === section)?.data.date,
-    ]),
     ...posts.map((post): [string, Date] => [postUrl(post), post.data.date]),
     ['/tags/', posts.find((post) => post.data.tags.length)?.data.date],
     ...(await getTags()).map(({ slug, posts }): [string, Date] => [`/tags/${slug}/`, posts[0]!.data.date]),

@@ -3,6 +3,8 @@ title: 'Melomys'
 summary: A game jam post-mortem
 date: 2025-09-30
 draft: false
+tags:
+  - Games
 cover:
   image: "./cover.png"
   alt: "Cover art for the game 'Melomys'"

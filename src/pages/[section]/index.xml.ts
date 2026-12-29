@@ -1,19 +1,16 @@
 import type { APIRoute } from 'astro';
-import { getAlbums, getPosts, sectionOf } from '../../lib/content';
-import { albumItem, feed, postItem } from '../../lib/feed';
-import { SECTIONS } from '../../lib/site';
+import { getTags } from '../../lib/content';
+import { feed, postItem } from '../../lib/feed';
 
-export function getStaticPaths() {
-  return [...Object.entries(SECTIONS), ['photography', 'Photography'] as const].map(([section, title]) => ({
-    params: { section },
-    props: { title },
-  }));
+// Feeds of the old blog categories, now tags. Kept for existing subscribers,
+// since feed readers don't follow the HTML redirects GitHub Pages is limited to.
+const CATEGORIES = ['games', 'programming', 'whacky-corner'];
+
+export async function getStaticPaths() {
+  return (await getTags())
+    .filter(({ slug }) => CATEGORIES.includes(slug))
+    .map(({ slug, ...props }) => ({ params: { section: slug }, props }));
 }
 
-export const GET: APIRoute = async ({ params, props, site }) => {
-  const items =
-    params.section === 'photography'
-      ? (await getAlbums()).map(albumItem)
-      : (await getPosts()).filter((post) => sectionOf(post) === params.section).map(postItem);
-  return feed(site!, `/${params.section}/`, props.title, items);
-};
+export const GET: APIRoute = ({ params, props, site }) =>
+  feed(site!, `/${params.section}/`, props.name, props.posts.map(postItem));

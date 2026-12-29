@@ -12,7 +12,6 @@ export const getPosts = async () => (await getCollection('posts', isVisible)).so
 export const getAlbums = async () => (await getCollection('albums', isVisible)).sort(newestFirst);
 
 export const postUrl = (post: Post) => `/${post.id}/`;
-export const sectionOf = (post: Post) => post.id.split('/')[0]!;
 export const isoDate = (date: Date) => date.toISOString().slice(0, 10);
 
 export const tagSlug = (tag: string) => tag.toLowerCase().replace(/\s+/g, '-');
