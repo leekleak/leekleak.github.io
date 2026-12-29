@@ -2,7 +2,7 @@
 import '@fontsource-variable/inter/wght.css';
 import '@fontsource-variable/inter/wght-italic.css';
 import '../styles/global.css';
-import { NAV, SITE, SOCIALS } from '../lib/site';
+import { SITE, SOCIALS } from '../lib/site';
 
 interface Props {
   title?: string;
@@ -54,11 +54,6 @@ const fullTitle = title ? `${title} | ${SITE.title}` : SITE.title;
     {header && (
       <header class="site-header container">
         <a class="brand" href="/">tintotint</a>
-        <nav aria-label="Main">
-          <ul class="links">
-            {NAV.map(({ label, href }) => <li><a href={href}>{label}</a></li>)}
-          </ul>
-        </nav>
       </header>
     )}
     <main class:list={{ container: header }}>
@@ -76,24 +71,15 @@ const fullTitle = title ? `${title} | ${SITE.title}` : SITE.title;
 
 <style>
   .site-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-xs) var(--space-m);
     padding-block: var(--space-m) var(--space-l);
   }
 
   .brand {
-    font-size: var(--font-l);
+    display: inline-block;
+    font-size: var(--font-xl);
     font-weight: 700;
-    line-height: 1;
+    line-height: 1.2;
     text-decoration: none;
-  }
-
-  nav {
-    font-size: var(--font-m);
-    font-weight: 600;
   }
 
   .site-footer {

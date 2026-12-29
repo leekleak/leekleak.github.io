@@ -11,6 +11,7 @@
   --green: #94d181;
   --radius: 8px;
   --width: 880px;
+  --gutter: 24px; /* minimum space between content and the screen edge */
 
   --font-s: 14px; /* descriptions, dates, captions, small links */
   --font-m: 17px; /* body text, navigation */
@@ -76,7 +77,7 @@ a {
 }
 
 .container {
-  width: min(100% - 40px, var(--width));
+  width: min(100% - 2 * var(--gutter), var(--width));
   margin-inline: auto;
 }
 

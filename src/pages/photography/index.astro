@@ -8,7 +8,7 @@ import { SITE } from '../../lib/site';
 
 const LARGE = 2048;
 // Typical row heights once .grid has stretched its rows to fill the width.
-const ROW = { narrow: 180, wide: 255 };
+const ROW = { narrow: 240, wide: 255 };
 
 const albums = await Promise.all(
   (await getAlbums()).map(async (album) => ({
@@ -67,14 +67,21 @@ const albums = await Promise.all(
     </section>
   ))}
 
+  {/* Button icons: Material Symbols Rounded */}
   <dialog id="viewer" aria-label="Photo">
     <figure>
       <img alt="" />
       <figcaption aria-live="polite"></figcaption>
     </figure>
-    <button class="prev" aria-label="Previous photo">←</button>
-    <button class="next" aria-label="Next photo">→</button>
-    <button class="close" aria-label="Close">×</button>
+    <button class="prev" aria-label="Previous photo">
+      <svg viewBox="0 -960 960 960" aria-hidden="true"><path d="m313-440 196 196q12 12 11.5 28T508-188q-12 11-28 11.5T452-188L188-452q-6-6-8.5-13t-2.5-15q0-8 2.5-15t8.5-13l264-264q11-11 27.5-11t28.5 11q12 12 12 28.5T508-715L313-520h447q17 0 28.5 11.5T800-480q0 17-11.5 28.5T760-440H313Z" /></svg>
+    </button>
+    <button class="next" aria-label="Next photo">
+      <svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M647-440H200q-17 0-28.5-11.5T160-480q0-17 11.5-28.5T200-520h447L451-716q-12-12-11.5-28t12.5-28q12-11 28-11.5t28 11.5l264 264q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L508-188q-11 11-27.5 11T452-188q-12-12-12-28.5t12-28.5l195-195Z" /></svg>
+    </button>
+    <button class="close" aria-label="Close">
+      <svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z" /></svg>
+    </button>
   </dialog>
 </Base>
 
@@ -187,12 +194,20 @@ const albums = await Promise.all(
 
   @media (max-width: 700px) {
     .grid {
-      --row: 150px;
+      --row: 140px;
+    }
+  }
+
+  /* Fill the last row too, where a lone photo would otherwise look tiny. */
+  @media (max-width: 480px) {
+    .grid::after {
+      content: none;
     }
   }
 
   .grid li {
-    flex: var(--ratio) 1 calc(var(--ratio) * var(--row));
+    /* The factor keeps the grow sum of a lone portrait above 1, or it won't fill its row. */
+    flex: calc(var(--ratio) * 100) 1 calc(var(--ratio) * var(--row));
   }
 
   .grid a {
@@ -270,6 +285,8 @@ const albums = await Promise.all(
 
   button {
     position: absolute;
+    display: grid;
+    place-items: center;
     width: 48px;
     height: 48px;
     padding: 0;
@@ -277,9 +294,15 @@ const albums = await Promise.all(
     border-radius: 50%;
     background: rgb(0 0 0 / 0.45);
     color: #fff;
-    font-family: inherit;
-    font-size: var(--font-xl);
     cursor: pointer;
+  }
+
+  button svg {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+    /* The close handler matches the event target against the button itself. */
+    pointer-events: none;
   }
 
   button:hover {
