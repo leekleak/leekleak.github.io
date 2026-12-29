@@ -70,7 +70,7 @@ const albums = await Promise.all(
   {/* Button icons: Material Symbols Rounded */}
   <dialog id="viewer" aria-label="Photo">
     <figure>
-      <img alt="" />
+      <img alt="" decoding="sync" />
       <figcaption aria-live="polite"></figcaption>
     </figure>
     <button class="prev" aria-label="Previous photo">
@@ -99,15 +99,19 @@ const albums = await Promise.all(
     const { dataset } = link;
     const { alt } = thumb;
     const loaded = thumb.complete && thumb.naturalWidth > 0;
-    // Drop the old photo right away and show the new one's thumbnail until it loads.
+    const large = dataset.large!;
+    // Without this, the old photo stays up, stretched, until the new source loads.
     img.removeAttribute('src');
-    img.width = Number(dataset.width);
-    img.height = Number(dataset.height);
-    img.style.setProperty('--ratio', String(img.width / img.height));
-    img.style.backgroundImage = loaded ? `url("${thumb.currentSrc}")` : link.style.backgroundImage;
+    img.style.setProperty('--ratio', String(Number(dataset.width) / Number(dataset.height)));
     img.alt = alt;
-    img.src = dataset.large!;
+    img.src = loaded ? thumb.currentSrc : link.style.backgroundImage.slice(5, -2);
     caption.textContent = alt;
+    // Firefox paints the missing rows of a partly loaded photo white, so only swap it in once decoded.
+    const full = new Image();
+    full.src = large;
+    full.decode().then(() => {
+      if (links[current] === link) img.src = large;
+    }, () => {});
     for (const near of [current + 1, current - 1]) {
       const link = links[(near + links.length) % links.length]!;
       new Image().src = link.dataset.large!;
@@ -264,7 +268,8 @@ const albums = await Promise.all(
   figure img {
     width: min(100%, 100dvh * var(--ratio, 1));
     height: auto;
-    background: rgb(255 255 255 / 0.08) center / cover;
+    aspect-ratio: var(--ratio);
+    background: rgb(255 255 255 / 0.08);
     color: transparent;
   }
 
