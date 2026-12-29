@@ -1,5 +1,5 @@
 ---
-title: 'Morocco'
+title: 'Morocco 2024'
 summary: 'Album of images from Morocco'
 date: 2025-09-30
 draft: false

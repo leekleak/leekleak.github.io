@@ -7,12 +7,18 @@ const SITE = 'https://tintotint.eu';
 const DIST = new URL('../dist/', import.meta.url).pathname;
 const legacy = JSON.parse(readFileSync(new URL('./legacy-links.json', import.meta.url), 'utf8'));
 
-const REMOVED = ['/photography/morroco/ResizedImage_2025-09-29_19-51-04_43-caesium.jpg'];
+const REMOVED = [
+  '/photography/mexico/ResizedImage_2025-09-29_20-04-46_162-caesium.jpg',
+  '/photography/mexico/ResizedImage_2025-09-29_20-09-31_215-caesium.jpg',
+  '/photography/morroco/ResizedImage_2025-09-29_19-51-04_43-caesium.jpg',
+  // Albums are now sections of /photography/.
+  '/photography/mexico/',
+  '/photography/morroco/',
+  '/photography/winter_2024/',
+];
 // Albums moved into the timeline, so they left the site-wide feed. So did the
 // projects page, which Hugo listed there untitled and dated to the year 1.
 const FEED_REMOVED = { '/index.xml': /\/(photography|non-blog)\// };
-// The old album pages now redirect to the timeline.
-const ANCHORS_REMOVED = /^\/photography\//;
 
 const errors = [];
 const fileFor = (path) => join(DIST, decodeURIComponent(path), path.endsWith('/') ? 'index.html' : '');
@@ -36,7 +42,7 @@ for (const [url, guids] of Object.entries(legacy.feeds)) {
 }
 
 for (const [url, ids] of Object.entries(legacy.anchors)) {
-  if (ANCHORS_REMOVED.test(url) || !exists(url)) continue;
+  if (!exists(url)) continue;
   const now = idsIn(read(url));
   for (const id of ids) if (!now.has(id)) errors.push(`missing anchor: ${url}#${id}`);
 }

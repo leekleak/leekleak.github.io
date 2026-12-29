@@ -1,5 +1,5 @@
 ---
-title: 'Mexico'
+title: 'Mexico 2025'
 summary: 'Album of images from Mexico'
 date: 2025-09-30
 draft: false
@@ -27,10 +27,8 @@ photos:
     alt: "Pyramid I"
   - image: ./ResizedImage_2025-09-29_20-04-38_160-caesium.jpg
     alt: "The greatest photo I've ever taken"
-  - image: ./ResizedImage_2025-09-29_20-04-46_162-caesium.jpg
-    alt: "Pyramid II"
   - image: ./ResizedImage_2025-09-29_20-05-20_164-caesium.jpg
-    alt: "Pyramid III"
+    alt: "Pyramid II"
   - image: ./ResizedImage_2025-09-29_20-05-33_167-caesium.jpg
     alt: "Dog I"
   - image: ./ResizedImage_2025-09-29_20-05-37_168-caesium.jpg
@@ -85,10 +83,8 @@ photos:
     alt: "A roofless church II"
   - image: ./ResizedImage_2025-09-29_20-09-27_214-caesium.jpg
     alt: "A rooffull church"
-  - image: ./ResizedImage_2025-09-29_20-09-31_215-caesium.jpg
-    alt: "Tahiti"
   - image: ./ResizedImage_2025-09-29_20-09-35_216-caesium.jpg
-    alt: "Guarma"
+    alt: "Tahiti"
   - image: ./ResizedImage_2025-09-29_20-10-11_222-caesium.jpg
     alt: "R"
   - image: ./ResizedImage_2025-09-29_20-10-19_223-caesium.jpg

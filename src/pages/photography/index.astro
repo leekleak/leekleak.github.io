@@ -4,31 +4,45 @@ import PageHeading from '../../components/PageHeading.astro';
 import Base from '../../layouts/Base.astro';
 import { getAlbums } from '../../lib/content';
 import { placeholder } from '../../lib/placeholder';
+import { justify } from '../../lib/rows';
 import { SITE } from '../../lib/site';
 
 const LARGE = 2048;
-// Typical row heights once .grid has stretched its rows to fill the width.
-const ROW = { narrow: 240, wide: 255 };
+// The gap matches --space-xs, and the wide width matches --width.
+const WIDE = { width: 880, gap: 8, height: 260 };
+const NARROW = { width: 350, gap: 8, height: 170 };
+
+type Cell = ReturnType<typeof justify>[number];
+// Rounded down, so that rounding can't push the last photo of a row onto the next one.
+const basis = ({ share, gaps }: Cell) =>
+  `calc((100% - ${gaps} * var(--space-xs)) * ${Math.floor(share * 1e4) / 1e4})`;
 
 const albums = await Promise.all(
-  (await getAlbums()).map(async (album) => ({
-    id: album.id,
-    title: album.data.title,
-    photos: await Promise.all(
-      album.data.photos.map(async ({ image, file, alt }) => {
-        const scale = Math.min(1, LARGE / Math.max(image.width, image.height));
-        const large = await getImage({ src: image, width: Math.round(image.width * scale), layout: 'none' });
-        return {
-          image,
-          alt,
-          ratio: image.width / image.height,
-          large: large.src,
-          original: `/photography/${album.id}/${file}`,
-          preview: await placeholder(`src/content/photography/${album.id}/${file}`),
-        };
-      }),
-    ),
-  })),
+  (await getAlbums()).map(async (album) => {
+    const ratios = album.data.photos.map(({ image }) => image.width / image.height);
+    const wide = justify(ratios, WIDE);
+    const narrow = justify(ratios, NARROW);
+    return {
+      id: album.id,
+      title: album.data.title,
+      photos: await Promise.all(
+        album.data.photos.map(async ({ image, file, alt }, index) => {
+          const scale = Math.min(1, LARGE / Math.max(image.width, image.height));
+          const large = await getImage({ src: image, width: Math.round(image.width * scale), layout: 'none' });
+          return {
+            image,
+            alt,
+            ratio: ratios[index]!,
+            wide: wide[index]!,
+            narrow: narrow[index]!,
+            large: large.src,
+            original: `/photography/${album.id}/${file}`,
+            preview: await placeholder(`src/content/photography/${album.id}/${file}`),
+          };
+        }),
+      ),
+    };
+  }),
 );
 ---
 
@@ -43,8 +57,8 @@ const albums = await Promise.all(
     <section id={id}>
       <h2>{title}</h2>
       <ul class="grid">
-        {photos.map(({ image, alt, ratio, large, original, preview }) => (
-          <li style={`--ratio: ${ratio.toFixed(4)}`}>
+        {photos.map(({ image, alt, ratio, wide, narrow, large, original, preview }) => (
+          <li style={`--ratio: ${ratio.toFixed(4)}; --wide: ${basis(wide)}; --narrow: ${basis(narrow)}`}>
             <a
               href={original}
               data-large={large}
@@ -58,7 +72,7 @@ const albums = await Promise.all(
                 layout="none"
                 width={960}
                 widths={[240, 320, 480, 640, 800, 960]}
-                sizes={`(max-width: 700px) ${Math.round(ratio * ROW.narrow)}px, ${Math.round(ratio * ROW.wide)}px`}
+                sizes={`(max-width: 700px) ${Math.round(narrow.share * 100)}vw, ${Math.round(wide.share * WIDE.width)}px`}
               />
             </a>
           </li>
@@ -180,9 +194,7 @@ const albums = await Promise.all(
     content: '';
   }
 
-  /* Justified rows: widths grow in proportion to the ratio, so heights match. */
   .grid {
-    --row: 220px;
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-xs);
@@ -191,27 +203,14 @@ const albums = await Promise.all(
     list-style: none;
   }
 
-  .grid::after {
-    flex: 1e6 1 0;
-    content: '';
+  .grid li {
+    flex: 1 1 var(--wide);
   }
 
   @media (max-width: 700px) {
-    .grid {
-      --row: 140px;
+    .grid li {
+      flex-basis: var(--narrow);
     }
-  }
-
-  /* Fill the last row too, where a lone photo would otherwise look tiny. */
-  @media (max-width: 480px) {
-    .grid::after {
-      content: none;
-    }
-  }
-
-  .grid li {
-    /* The factor keeps the grow sum of a lone portrait above 1, or it won't fill its row. */
-    flex: calc(var(--ratio) * 100) 1 calc(var(--ratio) * var(--row));
   }
 
   .grid a {

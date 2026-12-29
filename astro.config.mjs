@@ -26,8 +26,5 @@ export default defineConfig({
     '/tags/kde/page/1': '/tags/kde/',
     '/tags/design/page/1': '/tags/design/',
     '/tags/open-source/page/1': '/tags/open-source/',
-    '/photography/mexico': '/photography/#mexico',
-    '/photography/morroco': '/photography/#morroco',
-    '/photography/winter_2024': '/photography/#winter_2024',
   },
 });
