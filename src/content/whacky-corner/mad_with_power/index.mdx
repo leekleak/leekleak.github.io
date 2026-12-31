@@ -151,11 +151,27 @@ The problem, of course, is that a utility app's purpose should be to do its thin
 
 ## Excessive customization
 
-All of the previously mentioned apps suffer from this too, but this is not necessarily a trend that started this year, so I'm mentioning it separately. As an example I'll use my beloved launcher Kvaesitso, which allows the user to define entirely custom color schemes, typography schemes, shape schemes and even the transparency of overlays. While this could be defensible as it's a launcher, I believe it's entirely extraneous.
+All of the previously mentioned apps suffer from this too, but this is not necessarily a trend that started this year, so I'm mentioning it separately.
 
-If your app has a toggle to switch between Material style and Liquid Glass just because the haze library supports both, nuke it. If your app has more than 3 color schemes, nuke them. Unless you can think of a really good reason for why a user would want to change something from default, remove the option.
+While I enjoy customization as much as any other person, it is necessary to understand that there are 3 types of users:
 
-My personal rule is that 95% of users are fine with the default, the other 5% will have to suck it up with the sole exception being accessibility. We don't mess around with that.
+1. Stock. Plug and play, no settings changes. Likely around 50%
+2. Minor tuners. They'll change a couple of settings maybe to make the app reflect the style of their phone, or just hide a button they don't use. This is likely about 45%.
+3. Extreme tuners. They'll change every setting, tune every variable for hours. That's the remaining 5%. And I should note that 5% is the upper bound. For mainstream apps (>1M GPlay downloads), that's likely to be much much lower.
+
+The problem is, that it's impossible to provide for both camps 2 and 3.
+
+Why?
+
+Well once you start to cater to camp 3, actually finding the couple of switches that camp 2 wants to change becomes increasingly difficult. Your settings becomes another giant **the list**, alienating half your user base's wishes for the few. Probably the best examples of this are the Morphe apps.
+
+If you don't know about Morphe, it's a platform for patching popular apps such as Youtube and Reddit to remove ads and whatnot. Of course, with that, they also add a bunch of customization such as toggles to change the visibilty of every button, its position and anything else your heart could wish for.
+
+They do their best to organize it all, but as someone who is decisively in the camp 2, I can attest to wasting minutes of my life looking for what I wanted.
+
+If your app has a toggle to switch between Material style and Liquid Glass just because the haze library supports both, nuke it. If your app has toggles for button visibility, nuke them. Unless you can think of a really good reason for why a user would want to change something from default, remove the option.
+
+My personal rule is that 99% of users are fine with the default, the other 1% will have to suck it up with the sole exception being accessibility. We don't mess around with that.
 
 ## Tutorials
 
