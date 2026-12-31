@@ -1,0 +1,206 @@
+---
+title: "Developers are mad with power"
+summary: "or \"I damn the weeks with free usage resets\""
+date: 2026-12-31
+draft: false
+tags:
+  - Whacky Corner
+  - Open Source
+  - Programming
+  - Design
+cover:
+  image: "./header.png"
+  alt: "Moon Knight saying \"Random bullshit go\""
+toc: true
+---
+
+import LineChart from '../../../components/LineChart.astro';
+import codebaseSize from './codebase-size.json';
+
+"With great power comes great responsibility" -- so said Uncle Ben to Peter Parker.
+
+It just so happens that in 2026, or shit, I guess it's 2027 now, every single developer is a superhero.
+
+I remember when at first, software engineers coped that writing code was never the problem. It was always free -- they said. You only have to look at the software landscape now to see what actually happens when code is free.
+
+And my god -- it's humbling.
+
+# The problem
+
+When coding took time and effort, every decision had a certain weight to it. Yes, you could waste 2 weeks implementing that fancy animation, but let's be honest, unless your project manager specifically mandated that, you wouldn't.
+
+Of course, the system wasn't perfect, for every reasonable dev, there was another, either too stupid or too stubborn. You'd get your Clippys and your emacs doctors, but it was relatively calm.
+
+Now though, any feature, no matter how big or small, is one or two prompts away from birth, limited only by people's "creativity".
+
+Let's look at an example.
+
+# Image Toolbox
+## Overview
+
+I am not sure if I should be naming the projects -- that feels rather mean. Oh well...
+I'll only note that a lot of the apps I'll mention (oh yeah, all the projects are Android apps. I'm an Android dev after all) I use and even like. Most are made by FOSS devs in their spare time, so be nice!
+
+In any case -- Image Toolbox.
+
+If you're into FOSS, photography and use an Android, chances are you know this app very well. It's the definitive project for doing anything you want with your images. But I'd argue, maaaaybe it does a bit too much.
+
+First, as an illustration, this is a graph of the codebase size of the project:
+
+<LineChart
+  points={codebaseSize}
+  alt="Line chart of Image Toolbox's codebase from 2023 to the end of 2026. It grows slowly to about 159 thousand lines by the end of 2025, then triples to 490 thousand by the end of 2026."
+  caption="Lines of code in Image Toolbox"
+/>
+
+That's a solo project. ~330k lines over a year is impossible without some extra assistance to put it mildly.
+
+As someone who has been using this app since pretty much its beginning this graph, I find this graph crazy. Already in 2025 it felt like the app was stuffed -- full of features to the point of comedy. 
+
+Here's a small list: 
+- It had a noise texture generator where you can choose noise type, fractal type, domain warp and a bunch of other knobs.
+- It had an image to base64 encoder/decoder for some reason.
+- A tool meant to specifically load an image from the web from a link (not sure why you'd use that over a web browser, but oh well)
+- A pinned emoji at the top of the screen (which you could customize), which, on press, would spawn confetti over the entire screen (which you could also customize)
+- There's also a tool to compare checksums and calculate hashes of files, generate .zip archives, generate color palettes and who knows what else.
+
+Oh wait, I said there's confetti?
+
+I meant to say there's 3 types of confetti, all of which can be active at the same time.
+
+
+![](./confetti_madness.jpg "Image of the 3 types of confetti active at the same time")
+
+To be clear, all of that is from *before* the codebase more than tripled over a year.
+
+## Where... do we even go?
+
+We go to a dark dark place we can never go back from.
+
+You remember how I mentioned the emoji pinned to the top of the screen? Well, now it's not just any regular emoji. Now it's animated. And if you don't like it, there's *hundreds* of other animated emojis you can swap in. Heartbreaking.
+
+There's now also a shader studio where you can code your own shaders.
+
+And remember the noise generator? Now you can generate 500 different surface textures.
+
+Wait, I feel like I did not stress that enough.
+
+**You can generate 500 different surface textures.**
+
+Here's 2 examples:
+
+<div class="flow-row">
+
+![](./microfiche_frames.png "Microfiche Frames")
+
+![](./stellar_bow_shock.png "Stellar Bow Shock")
+
+</div>
+
+None of that belongs in a piece of software intended for general purpose work with images.
+
+Especially not one which targets mobile devices only (no Kotlin Multiplatform builds yet, nor in the works)
+
+But that's not the thing that motivated me to write this post.
+
+That would be the games.
+
+## The games
+
+Having a small mini-game to twiddle your thumbs to is a swell idea, especially for an app where it's quite likely you'll spend a lot of time waiting for the app to process images. Say you're developing/converting 200 RAW photos -- that will take a lot of time and the app should stay in the foreground to get all the system resources it needs. 
+
+So, of course, Image Toolbox has games.
+
+41 of them.
+
+This app, meant for image processing, has more games than the Nintendo Virtual Boy.
+
+There's of course the classics such as the Chrome Dino game, snake, 2048 and minesweeper, but there's also a bunch of clones such as a clone of Doodle Jump, of Color Switch and of Hill Climb Racing.
+
+<div class="flow-row">
+
+![](./game1.jpg "Clone of Tetris")
+
+![](./game2.jpg "Clone of Missile Command")
+
+</div>
+
+This is a thing that would have NEVER been built 4 years ago at this scale. And yet, here we are.
+
+And I wouldn't be complaining if this was a positive or even a neutral development. I am complaining because this, from a user experience standpoint, sucks. This is decision fatigue manifest. Why enjoy yourself playing a simple game you can turn your brain off for when you can go through 20 looking for a game that sucks least?
+
+And this same principle applies to all the other features I mentioned too. By loading a program with stuff the user is unlikely to use you make the actually useful functionality more difficult to find.
+
+Every single option added requires more effort from the user to find what they actually need. It may not be a lot at first, maybe a hundred milliseconds, but as the amount of features increases, as **the list** grows, the users may be forced to scroll over dozens of features no one cares about to find what they need, wasting whole seconds.
+
+When your app is actually used by people, which Image Toolbox certainly is (16.4k stars on GitHub, 500k+ downloads on Google Play), those extra seconds add up, cumulatively wasting hundreds of hours of human time.
+
+And for what? To be able to generate code preview snippets **on your phone**?
+
+![](./code.png "Code snippet in question")
+
+# Other offenders
+
+## Achievements
+
+I've noticed that there's a concerning trend of adding achievements to utility apps. For example Zenith and NetworkFlow have dozens of achievements for doing random things within the app. The former has popup notifications distracting the user upon achievement completion and the latter has daily app open streaks, I assume for that sweet sweet ad revenue.
+
+The reason is understandable and quite simple. Once the app is big enough, it becomes an issue to lay everything out cleanly. A developer could just stop at that point... but let's not do that. Instead let's fix it by adding achievements! That's the place we can list all the features and award the user fancy badges for opening them and using them.
+
+The problem, of course, is that a utility app's purpose should be to do its thing well and every single addition that does not work towards that purpose, actively harms it.
+
+## Excessive customization
+
+All of the previously mentioned apps suffer from this too, but this is not necessarily a trend that started this year, so I'm mentioning it separately. As an example I'll use my beloved launcher Kvaesitso, which allows the user to define entirely custom color schemes, typography schemes, shape schemes and even the transparency of overlays. While this could be defensible as it's a launcher, I believe it's entirely extraneous.
+
+If your app has a toggle to switch between Material style and Liquid Glass just because the haze library supports both, nuke it. If your app has more than 3 color schemes, nuke them. Unless you can think of a really good reason for why a user would want to change something from default, remove the option.
+
+My personal rule is that 95% of users are fine with the default, the other 5% will have to suck it up with the sole exception being accessibility. We don't mess around with that.
+
+## Tutorials
+
+You know how sometimes when you open an app you get a slide show where a button is highlighted, you're forced to press it, then another button is highlighted, you press it too, then you're forced to navigate to a different screen and do it again? We all love that, no doubt.
+
+I jest.
+
+If your app is complex enough to require a tutorial, it's not a tutorial it needs, but a deep long think in the shower about how to unfuck the design.
+
+Admittedly, this is not a new thing and the annoying tutorials in apps have existed for a long time, but as features creep, the problem gets worse.
+
+# Why apps in particular?
+
+Obviously there's a lot of complex software in the world.
+
+Maybe you use Photoshop, maybe Blender, maybe SolidWorks. These are all software suites with a mind-boggling amount of functionality. So why are they fine, while random apps are not?
+
+Well, there are 2 reasons I suppose:
+1. When a piece of software becomes powerful enough it becomes expected that the user will have to take some time to learn it. That is fine. That is also exactly the opposite of how phone applications work where you expect to be able to install it and do the thing you installed it to do in seconds, with no learning curve.
+2. Space. When there's a large display like on a desktop, it becomes possible to categorize tools much more clearly. You can have different toolbars, popups while still keeping a certain hierarchy and thus a clarity.
+
+![](./blender.png "Blender at normal size")
+
+![](./blender_phone.png "Blender at phone size")
+
+See how much harder it is to see what matters and what doesn't? That's the limitation of design for phones. So once you reach a certain quantity of functionality the developer is forced into making
+
+**the list**
+
+where all the app can do is contained within a single, increasingly hard to navigate, column. A monument to feature creep and to the machine god who deems it good.
+
+And once you have the list, it's over. Search or pinning favorites only works if you know what you're looking for and is useless for new users. Categories are only a band-aid making the list longer and more complex. At that point you'll want to add some achievements too, to incentivize the user to explore the app and try to remember where everything is until the next time they need to use it.
+
+<details>
+<summary>The list</summary>
+
+![A list containing all the features of Image Toolbox in one extended screenshot](./the_list.jpg)
+
+</details>
+
+
+# Conclusion
+
+As software becomes easier and easier to build, it is important to keep track of what exactly it is that you're building. I know that for many people extra options are seen as pure good (see Gnome vs KDE debates), but I think it should be clear by now that a little self-restraint can go a long way.
+
+That is not a new idea either. Addition by subtraction has been a core idea of design for as long as it has existed, and I believe that just because minimalism has been repeated ad nauseam, doesn't make it any less important in a world where maximalism is one button away.
+
+![](./maximalism.png "The maximalism button in question")

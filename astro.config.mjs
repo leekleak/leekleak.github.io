@@ -1,9 +1,11 @@
 import { defineConfig } from 'astro/config';
+import mdx from '@astrojs/mdx';
 import { satteri } from '@astrojs/markdown-satteri';
 import { figures, headingIds, previews, stripComments } from './src/lib/markdown.mjs';
 
 export default defineConfig({
   site: 'https://tintotint.eu',
+  integrations: [mdx()],
   // Only our own SVG covers are processed, to get PNG previews for link embeds.
   image: { layout: 'constrained', responsiveStyles: true, dangerouslyProcessSVG: true },
   markdown: {

@@ -1,0 +1,105 @@
+---
+interface Props {
+  /** Oldest first. */
+  points: { date: string; value: number }[];
+  /** Describes the chart to screen readers. */
+  alt: string;
+  caption?: string;
+}
+
+const { points, alt, caption } = Astro.props;
+
+const time = (date: string) => new Date(date).getTime();
+const start = time(points[0]!.date);
+const end = time(points.at(-1)!.date);
+const x = (t: number) => ((t - start) / (end - start)) * 100;
+
+const highest = Math.max(...points.map(({ value }) => value));
+const magnitude = 10 ** Math.floor(Math.log10(highest / 4));
+const step = [1, 2, 2.5, 5, 10].map((n) => n * magnitude).find((n) => highest / n <= 5)!;
+const max = Math.ceil(highest / step) * step;
+const y = (value: number) => 100 - (value / max) * 100;
+
+const format = new Intl.NumberFormat('en', { notation: 'compact' });
+const yTicks = Array.from({ length: Math.round(max / step) + 1 }, (_, i) => i * step);
+const firstYear = new Date(start).getUTCFullYear() + 1;
+const lastYear = new Date(end).getUTCFullYear();
+const xTicks = Array.from({ length: lastYear - firstYear + 1 }, (_, i) => firstYear + i);
+
+const line = points.map(({ date, value }) => `${x(time(date)).toFixed(2)},${y(value).toFixed(2)}`).join(' ');
+---
+
+<figure class="chart">
+  <div class="plot" role="img" aria-label={alt}>
+    {yTicks.map((tick) => (
+      <span class="y" style={`top: ${y(tick)}%`}>{format.format(tick)}</span>
+    ))}
+    {xTicks.map((year) => (
+      <span class="x" style={`left: ${x(Date.UTC(year, 0)).toFixed(2)}%`}>{year}</span>
+    ))}
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+      {yTicks.map((tick) => <line class="grid" x1="0" x2="100" y1={y(tick)} y2={y(tick)} />)}
+      <polygon points={`0,100 ${line} 100,100`} />
+      <polyline points={line} />
+    </svg>
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .chart {
+    font-size: var(--font-s);
+    line-height: 1.2;
+  }
+
+  .plot {
+    position: relative;
+    height: clamp(220px, 50vw, 320px);
+    margin: var(--space-xs) var(--space-xs) var(--space-l) 44px;
+    color: var(--text-muted);
+  }
+
+  /* Labels are HTML so they keep their size while the drawing stretches. */
+  span {
+    position: absolute;
+    white-space: nowrap;
+  }
+
+  .y {
+    right: calc(100% + var(--space-xs));
+    transform: translateY(-50%);
+  }
+
+  .x {
+    top: calc(100% + var(--space-xs));
+    transform: translateX(-50%);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  line,
+  polyline {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .grid {
+    stroke: var(--line);
+  }
+
+  polygon {
+    fill: var(--blue);
+    opacity: 0.2;
+  }
+
+  polyline {
+    stroke: var(--blue);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+</style>
